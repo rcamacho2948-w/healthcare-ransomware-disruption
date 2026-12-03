@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+data/raw/
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+data/evidence_packs/
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
