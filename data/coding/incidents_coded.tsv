@@ -1,0 +1,25 @@
+incident_id	org_type	country	ransomware_basis	src	basis_quote	note
+H20-1	hospital_system	US	media_as_fact	1	a 2019 ransomware attack on a computer network	Settlement story; attack year (2019) differs from dataset incident-date (2020-11-04).
+H20-2	hospital	US	org_confirmed_ransomware	1	Sky Lakes Medical Center was the victim of a ransomware attack	19 sources, 13 of them multi-victim wave coverage.
+H20-3	surgery_center	US	org_confirmed_ransomware	1	Doctors say hackers infected their computers with ransomware	Single 646-character TV report.
+H20-4	hospital_system	US	org_confirmed_ransomware	2	commonly known in the industry as ransomware	
+H20-5	community_health_centers	US	org_confirmed_ransomware	1	VHS confirmed that a ransomware attack had disrupted access to some VHS computer systems	
+H20-6	hospital_system	US	media_as_fact	1	New York health system clinics still offline after July ransomware attack	Headline says ransomware; the body calls it 'a malware attack'.
+H21-1	medical_practice	US	media_as_fact	1	They have apparently been the victims of a ransomware attack by Avaddon threat actors	Hedged ('apparently'); practice did not respond.
+H21-2	medical_practice	US	org_confirmed_ransomware	1	Suncoast Skin Solutions recently notified HHS and 57,730 patients of a ransomware attack	
+H21-3	hospital	US	org_confirmed_ransomware	2	once it noticed ransomware was affecting several IT systems	
+H21-4	hospital	RO	government_confirmed	2	recently investigated a cyber attack with the ransomware application PHOBOS	
+H21-5	clinic	US	org_confirmed_ransomware	1	infecting the clinic's computer system with ransomware, according to a news release from Victory Health Partners	
+H21-6	clinic	CA	media_as_fact	1	Altona Clinic was the victim of a ransomware attack last Friday	
+H22-1	medical_practice	US	org_confirmed_ransomware	1	not before ransomware was deployed, which encrypted some of its data	
+H22-2	hospital_system	US	org_confirmed_ransomware	1	it shut down electronic health records and other systems after it detected a ransomware attack	Statement is by the parent organization (CommonSpirit).
+H22-3	dental_chain	NL/BE	media_as_fact	3	cyber criminals shut down the dental organization	Company never used the word ransomware in the sources; press reports LV ransomware and a ransom payment.
+H22-4	hospital	US	org_confirmed_ransomware	1	after being hit by ransomware on September 1	
+H22-5	hospital	US	org_confirmed_ransomware	2	YRMC identified a ransomware incident affecting some internal systems	
+H22-6	hospital	FR	media_as_fact	1	French maternity hospital hit by ransomware attack by Vice Society	Attacker spokesperson told the reporter it locked the files.
+H23-1	hospital_system	US	media_suspected	14	hit by an apparent ransomware attack	Hospital itself says 'IT security issue'; sources say suspected/apparent.
+H23-2	hospital	US	org_confirmed_ransomware	1	We experienced a ransomware attack that was Prospect-wide	Statement by a Crozer spokesperson for the Prospect-wide attack.
+H23-3	ambulance_service	US	media_as_fact	1	has suffered a ransomware attack, exposing nearly a million people	Defunct organization; attack hit a data archive.
+H23-4	hospital_group	DE	org_confirmed_ransomware	1	it is probably a cyberattack by Lockbit 3.0	
+H23-5	surgical_group	US	org_confirmed_ransomware	1	it was a ransomware attack in which files and systems were encrypted	
+H23-6	hospital	CA	org_confirmed_extortion	1	We did not pay a ransom and we are aware that data connected to the incident may be published.	Hospital spokesperson says files were not encrypted.
