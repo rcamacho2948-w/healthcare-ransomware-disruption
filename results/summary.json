@@ -1,0 +1,57 @@
+{
+  "n_incidents": 24,
+  "records_walked": 52,
+  "records_excluded": 28,
+  "grid": {
+    "service_affected": {
+      "reported": 19,
+      "reported_and_absent": 4,
+      "reported_absent": 1,
+      "not_reported": 0
+    },
+    "operational_effect": {
+      "reported": 14,
+      "reported_and_absent": 2,
+      "reported_absent": 3,
+      "not_reported": 5
+    },
+    "workaround": {
+      "reported": 16,
+      "reported_and_absent": 0,
+      "reported_absent": 0,
+      "not_reported": 8
+    },
+    "recovery_milestone": {
+      "reported": 12,
+      "reported_and_absent": 0,
+      "reported_absent": 0,
+      "not_reported": 12
+    }
+  },
+  "sources_per_incident": {
+    "median": 2.0,
+    "min": 1,
+    "max": 19,
+    "single_source": 11
+  },
+  "claims_total": 154,
+  "claims_reported": 113,
+  "claims_absent": 14,
+  "milestone_types": {
+    "Technical restoration": 6,
+    "Operations resumed": 5,
+    "Continuing limitation": 9,
+    "Rebuild / replacement under way": 2
+  },
+  "both_tech_and_ops": 1,
+  "all_four_dims_reported": 11,
+  "anecdotal_claims": 5,
+  "basis": {
+    "org_confirmed_ransomware": 14,
+    "media_as_fact": 7,
+    "government_confirmed": 1,
+    "media_suspected": 1,
+    "org_confirmed_extortion": 1
+  },
+  "med_lag_first_milestone": 8.0
+}

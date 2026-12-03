@@ -1,0 +1,8 @@
+group,n_incidents,Alternative communication channels,Divert / refer patients elsewhere,Downtime procedures (unspecified),Paper / offline records,Patient-side steps,Restore from backups
+General IT / network,18,1,4,3,5,1,1
+EHR / clinical records,8,2,0,1,4,2,0
+Patient portal / website,4,1,0,0,2,1,0
+Phone / email,4,3,0,0,3,0,0
+Imaging / radiology,2,0,0,0,2,0,0
+Emergency department,1,0,1,0,0,0,1
+Billing / admin systems,1,0,0,0,1,0,0

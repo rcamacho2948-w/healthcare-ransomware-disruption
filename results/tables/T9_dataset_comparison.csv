@@ -1,0 +1,5 @@
+attribute,both,dataset_only,verified_only,neither,dataset_only_ids,verified_only_ids
+Manual operation / paper,4,0,3,17,,H20-4 H22-2 H22-4
+Service diversion,4,0,0,20,,
+Patient-care disruption,4,0,5,15,,H21-6 H22-3 H22-5 H22-6 H23-2
+Recovery (any milestone),3,0,7,14,,H20-2 H20-6 H22-3 H22-5 H23-2 H23-4 H23-6
