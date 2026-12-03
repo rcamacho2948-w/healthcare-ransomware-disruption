@@ -1,0 +1,278 @@
+\documentclass[sigconf]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\usepackage{booktabs}
+\usepackage{array}
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+\begin{document}
+
+\title{What Public Reports Show About Healthcare Ransomware Disruption and Recovery: A Source-Backed Analysis of 24 Incidents}
+
+% TODO(team): replace with real names, emails, affiliation and course.
+\author{Rey Camacho}\affiliation{\institution{Your University}\country{USA}}
+\author{Gabriel Frisancho}\affiliation{\institution{Your University}\country{USA}}
+\author{Daryel T. Nunez}\affiliation{\institution{Your University}\country{USA}}
+
+\begin{abstract}
+Ransomware can make electronic records, imaging, scheduling and phones unavailable at hospitals and clinics, but public incident reports describe these effects unevenly. We build a source-backed analysis of 24 healthcare ransomware incidents (six per year, 2020--2023) drawn from the Ransomware Decade dataset v1.0.0 with a fixed, reproducible rule: sort each year's healthcare records by the SHA-256 of their identifier and take the first six eligible ones. For each incident we code the affected service, the reported operational effect, the workaround and the recovery milestone. Every claim carries a source URL and a verbatim quote that a script checks against the stored source text, and ``not reported'' is kept distinct from ``reported absent''. Across 154 coded rows (127 sourced claims plus 27 explicit ``not reported'' rows) we find that service failures are almost always reported but often only as ``computers'' or ``the network'' (11 of 24 incidents); a recovery milestone is reported for only 12 of 24 incidents; technical restoration and resumed operations are reported together for only 1; and most statements that something was \emph{not} affected come from the victim organisation itself. The dataset's broad labels agree with our verified coding on diversion but miss most workarounds and recovery statements. We release the pipeline, coding scheme and verified table.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+When ransomware hits a hospital, the question that matters to patients and planners is concrete: which services stopped, what did staff do instead, and when was care back to normal? Public sources answer unevenly. A single television report may say only that ``computers were infected''; a local newspaper may describe handwritten charts and analog phones; a later article may say systems were ``restored'' without saying whether care resumed. Because incident datasets are assembled from such text, their broad labels (``service disruption'', ``manual operation'') inherit the same unevenness.
+
+This project asks: \emph{what do public reports show about how ransomware disrupts healthcare services, how organisations recover, and what remains unclear?} We do not estimate how often disruption happens across healthcare, and we do not infer patient harm. Instead we build a small, fully verifiable table of what sources actually say, and we treat the gaps as a result.
+
+\textbf{Contributions.} (1) A reproducible selection of 24 incidents with a documented exclusion log of 28 passed-over records. (2) A coding guide that separates service failure from downstream effect and defines recovery milestones by the object of the sentence. (3) A verified claim table in which all 127 reported and reported-absent claims carry a verbatim quote and URL, plus 27 explicit ``not reported'' rows. (4) A service-to-workflow disruption table, a recovery-milestone comparison, and an audit of the dataset's own broad labels against our verified coding. (5) Open code (\texttt{make all} regenerates every table and figure).
+
+\section{Threat Model and Scope}
+\textbf{Adversary and effects.} A ransomware actor disrupts a healthcare delivery organisation or its systems. We study \emph{reported effects after the attack}: unavailable records, imaging or laboratory services, cancelled appointments, patient diversion, and manual workflows. We do \emph{not} reconstruct entry methods, which most sources do not disclose.
+
+\textbf{What we analyse.} Public records only: the Ransomware Decade dataset and the news articles and organisation statements it stores. We never access hospital systems, patient records or malware.
+
+\textbf{Out of scope.} Incidence of disruption across all attacks; patient harm; attacks where a supplier (billing vendor, payroll cloud) was the target and the care provider only suffered downstream effects. The last exclusion matters: it removes 11 of the 28 passed-over records (Section~\ref{sec:sample}).
+
+\section{Ethics and Data Use}
+All inputs are public: a published research dataset and the news articles and organisation statements it stores. We never contact organisations, access systems, or handle patient records, and no individual patient is identified or discussed. The dataset is released under CC BY-NC-ND 4.0, so the repository downloads it with checksum verification instead of redistributing it, and our coded table quotes only short spans needed to support each claim. We name organisations only as they are named in the cited public reports, and we describe their reported effects without implying fault: a report of ``no impact'' or of a long outage says what the source stated, not whether the organisation responded well. Finally, because ransomware reporting is shaped by what victims choose to disclose, we avoid any claim about patient harm; the sources used here cannot support one.
+
+\section{Background and Related Work}
+Sarabi et al.\ built the Ransomware Decade dataset by extracting fine-grained incident attributes from news text and released version 1.0.0 with incident records, source evidence and a schema~\cite{sarabi2025ransomware,ransomwaredecade2025}. Its broad impact and recovery attributes are coded for all sectors, at the scale needed for a longitudinal study across the whole decade; that scale is part of why its labels are broad rather than service-specific (Section~\ref{sec:sample} and Section~\ref{sec:dataset-audit} quantify the gap for healthcare). Neprash et al.\ measured ransomware attacks on US hospitals, clinics and other delivery organisations for 2016--2021 and show how to define healthcare delivery organisations for measurement, a definition we adopt for eligibility (E1) below~\cite{neprash2022trends}. Both studies answer \emph{how often} and \emph{who}; neither asks, incident by incident, which specific service failed, what staff did instead, and whether the source says operations actually resumed. A joint advisory in October 2020 warned of Ryuk attacks on the sector and is cited in several of our sources~\cite{cisa2020ryuk}. Our contribution is narrower and complementary: a hand-verified, service-specific reading of a small sample, with explicit treatment of missing information and a measured inter-coder agreement, rather than a single analyst's labels taken at face value.
+
+\section{Method}
+The pipeline has four stages (Figure~\ref{fig:pipeline} summarises it): incident selection, evidence verification, coding consistency, and comparative analysis.
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}c@{}}
+\texttt{fetch\_data.py} $\rightarrow$ \texttt{select\_incidents.py} $\rightarrow$ \texttt{build\_coding\_table.py}\\[2pt]
+(MD5-checked download) \; (hash order + screening) \; (quote verification)\\[4pt]
+$\rightarrow$ \texttt{agreement.py} $\rightarrow$ \texttt{analyze.py} $\rightarrow$ tables, figures\\
+\end{tabular}
+\caption{Pipeline. Hand-coded inputs (screening decisions, claim sheet) are the only manual steps.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Incident selection}
+We use version 1.0.0 of the dataset (files \texttt{incidents.csv}, \texttt{incidents.zip}, \texttt{schema.json}), downloaded with MD5 verification. We keep records with \texttt{sector = Healthcare} and \texttt{incident-date} in 2020--2023 (670 records: 124, 187, 136, 223 per year). Within each year we sort by the SHA-256 digest of the \texttt{uuid} string and walk down the order, taking the first six eligible records. An ineligible or duplicate record is replaced by the next one and the reason is logged. The script reproduces the order with no manual input; only eligibility decisions are manual (\texttt{screening.csv}).
+
+\textbf{Eligibility.} A record is eligible if (E1) the attacked organisation itself delivers care and (E2) a source states ransomware, or an acknowledged ransom demand, for that organisation in the source's own voice. A record whose only support is a threat actor's leak-site listing, or an ``alleged'' claim with no organisational confirmation, fails E2. Insurers, pharmaceutical and biotechnology firms, medical technology vendors and shared IT organisations fail E1. We treat an \emph{attack event}, not a victim label, as the unit: two records describing the same attack (for example hospitals within one health system) are duplicates and the lower-ranked one is skipped.
+
+\subsection{Evidence verification and coding}
+We code only from the source text stored in the dataset's per-incident JSON, so every claim can be re-checked offline. For each incident we record four dimensions:
+
+\begin{itemize}
+\item \textbf{Service affected}: an IT service that became unavailable or damaged (EHR, imaging, phones, portal, general network).
+\item \textbf{Operational effect}: the downstream effect on care delivery (ED diversion, cancelled procedures, closed practices, lost visit records).
+\item \textbf{Workaround}: a concrete action that kept work going (paper charts, diversion, alternate phone numbers, restoring backups).
+\item \textbf{Recovery milestone}: a statement about restoration or return to operation.
+\end{itemize}
+
+Each claim has a status: \emph{reported}, \emph{reported absent} (a source explicitly says it did not happen) or \emph{not reported} (sources are silent). Silence is never coded as absence. A decision test separates service from effect: ``could the sentence be true with no patient involved?'' If so it is a service failure.
+
+\textbf{Recovery milestones.} Reports use ``restored'', ``back online'' and ``resumed'' loosely, so we code the \emph{object} of the sentence: \emph{technical restoration} (specific systems or data working), \emph{operations resumed} (services happening again), \emph{system rebuild or replacement}, and \emph{continuing limitation} (something still down at the time of the report). Forecasts (``we hope to be up next week'') are not milestones. A report of one type says nothing about the others.
+
+\textbf{Verification.} Every reported or reported-absent claim stores a source number and a verbatim supporting quote. \texttt{build\_coding\_table.py} normalises whitespace, quotes and dashes and aborts if any quote is not found in the cited source. All 127 sourced claims (and the 24 per-incident ransomware-basis quotes) pass. We also record the evidence type (organisation statement, government, news report, patient anecdote, social-media claim) and, per incident, how ransomware is established.
+
+\subsection{Coding consistency}
+Two team members independently code the six incidents with the smallest SHA-256 digests among the 24 (H22-1, H23-1, H22-2, H23-2, H20-1, H23-3), working from plain-text evidence packs and the coding guide only. We compute Cohen's $\kappa$ on the 24 incident$\times$dimension statuses and the Jaccard overlap of category sets, log each disagreement with its resolution and revise the guide before finishing (\texttt{agreement.py}). Section~\ref{sec:agree} reports the status of this step.
+
+\begin{table}[t]
+\caption{Three coded claims showing the three statuses. Each sourced claim stores a source number, evidence type and a verbatim quote that the build script checks.}
+\label{tab:claims}
+\small
+\begin{tabular}{@{}p{0.11\columnwidth}p{0.22\columnwidth}p{0.18\columnwidth}p{0.36\columnwidth}@{}}
+\toprule
+Incident & Dimension / category & Status & Supporting text \\
+\midrule
+H22-5 & service\_affected / ehr\_records & reported & ``The attack also brought down electronic records, MyCare patient portal, email system and telephone network.'' \\
+H21-3 & operational\_effect / no\_operational\_impact & reported absent & ``our hospital operations continued without interruption'' \\
+H23-5 & recovery\_milestone & not reported & (no source says anything; stored as a row with no quote) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Implementation}
+Python 3 and pandas; about 700 lines in \texttt{src/}. \texttt{make all} downloads data, selects incidents, verifies quotes and regenerates all tables and figures. \texttt{explore.py} is a small inspection tool: given an incident ID it prints each claim with its quote and URL, and \texttt{--gaps} lists everything that is not reported.
+
+\subsection{Reproducibility}
+Cloning the repository and running \texttt{make setup \&\& make all} downloads the dataset from Zenodo, verifies its MD5 checksums, regenerates the hash-ordered candidate list and the 24 selected incidents, verifies every supporting quote, and rebuilds all tables and figures; outputs are \texttt{data/selected\_incidents.csv}, \texttt{data/screening/exclusion\_log.csv}, \texttt{results/claims\_verified.csv}, \texttt{results/tables/} and \texttt{results/figures/}. We checked this by running the pipeline from a fresh copy of the tracked files: it reproduced identical selections and an identical claims table. A Jupyter notebook (\texttt{notebooks/demo.ipynb}) walks through selection, per-incident inspection with quotes, verification (including a tampered quote that fails) and the reporting gaps.
+
+\subsection{Technical challenges}\label{sec:challenges}
+Five challenges shaped the design above. \textbf{Ransomware versus an unspecified cyberattack}: eligibility rule E2 requires a source to state ransomware, or an acknowledged ransom demand, in the attacked organisation's own voice; a threat-actor's leak-site listing or an unconfirmed ``alleged'' claim is not enough, and the per-incident \texttt{ransomware\_basis} field (Section~\ref{sec:sample}) records whether that confirmation came from the organisation, a government notice, or only the press, since Tallahassee shows these are not interchangeable. \textbf{Service failure versus downstream effect}: the ``could this be true with no patient involved?'' test (Section~4.2) keeps ``servers encrypted'' out of the same bucket as ``patients diverted'', which matters because, as Table~\ref{tab:svc} shows, the two do not always co-occur. \textbf{Conflicting accounts and dates}: a source may describe several organisations in one article (Altona and Cochise share a source; CommonSpirit's own statement reports ``minimal impact'' on a differently named sister facility, not on Virginia Mason Franciscan Health, the incident under study); we attribute each sentence only to the organisation it names, and where two statements about the \emph{same} organisation conflict -- Prospect's ``no impact on the quality of patient care'' against the same article's reported ED diversions -- we code both and flag the conflict rather than silently pick one (Section~5.4). \textbf{Defining recovery milestones consistently}: the object-of-the-sentence rule (Section~4.2) and its four categories were not sufficient on their own -- coder A's own review still found an in-progress ``is now working to restore'' statement filed as an achieved restoration, so v1.1 restates that rule with a second worked example; the independent second-coder check (Section~\ref{sec:agree}) tests whether it is now applied consistently. \textbf{Drawing conclusions from a small, unevenly reported sample}: every claim is tagged \emph{reported}, \emph{reported absent} or \emph{not reported}, and silence is never coded as absence -- Fallon Ambulance Services (H23-3) illustrates the risk directly: it had already ceased operations before the attack, but since no source states that care was therefore unaffected, we code \texttt{operational\_effect} as \texttt{not\_reported}, not \texttt{reported\_absent}, so that an analysis reading this table cannot mistake our own inference for a sourced claim.
+
+\section{Results}
+\subsection{The sample and what was passed over}\label{sec:sample}
+Reaching six eligible records per year required walking 52 records (11, 8, 18 and 15 for 2020--2023) and passing over 28 (Figure~\ref{fig:excl}). The dominant reason, 11 records, is that a \emph{supplier} was attacked: for example a payroll cloud, a billing contractor or an IT storage vendor, with the clinic named only as a customer. Seven records fail E2: the only support is a leak-site listing or an ``alleged'' claim. The dataset's victim labels also do not always match the text: one insurer record's source describes a different surgery practice, and in our sample one record's article is mainly about other incidents (H21-2), one record's second source is unrelated vendor news (H22-2), and one record's text is about sister hospitals (H23-2). We therefore attribute each sentence only to the organisation it names.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig3_exclusions.pdf}
+\caption{Why 28 records were passed over before reaching 24 eligible incidents.}
+\label{fig:excl}
+\end{figure}
+
+The final sample has 18 US incidents and 6 elsewhere (Canada 2, Germany, France, Romania, Netherlands/Belgium); 8 hospitals, 6 health systems or hospital groups, and 10 practices, clinics, centres, a dental chain and an ambulance service. Sources are thin: the median is 2 per incident, 11 of 24 incidents have a single source, and the maximum is 19 (the Sky Lakes and Tallahassee wave coverage). Ransomware is established by the organisation in 15 incidents (14 confirm ransomware, one confirms an extortion demand with no encryption), by a government notice in 1, by the press as fact in 7, and only as ``apparent'' in 1 (Tallahassee, where the hospital itself says ``IT security issue''). Table~\ref{tab:incidents} lists all 24 selected incidents with their selection rank, dataset incident date, organisation type and how ransomware is established.
+
+\begin{table*}[t]
+\caption{The 24 selected incidents (rank = position in that year's SHA-256 order; dataset incident dates).}
+\label{tab:incidents}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+ID & Organisation & Rank & Date & Type & Ransomware basis \\
+\midrule
+H20-1 & Saint Francis Healthcare System & 3 & 2020-11-04 & hospital system & press \\
+H20-2 & Sky Lakes Medical Center & 4 & 2020-10-27 & hospital & organisation \\
+H20-3 & Brookside Surgery Center & 5 & 2020-01-23 & surgery center & organisation \\
+H20-4 & Dickinson County Healthcare System & 6 & 2020-10-17 & hospital system & organisation \\
+H20-5 & Valley Health System & 8 & 2020-08-22 & health centres & organisation \\
+H20-6 & Samaritan Health & 11 & 2020-07-25 & hospital system & press \\
+H21-1 & Spine \& Disc Medical Center & 1 & 2021-05-24 & practice & press \\
+H21-2 & Suncoast Skin Solutions & 2 & 2021-07-14 & practice & organisation \\
+H21-3 & Barlow Respiratory Hospital & 3 & 2021-08-27 & hospital & organisation \\
+H21-4 & Clinical Hospital No.1 CF Witting & 5 & 2021-07-22 & hospital & government \\
+H21-5 & Victory Health Partners & 6 & 2021-09-23 & clinic & organisation \\
+H21-6 & Altona Clinic & 8 & 2021-02-26 & clinic & press \\
+H22-1 & Ascension St.\ Vincent's Coastal Cardiology & 1 & 2022-08-15 & practice & organisation \\
+H22-2 & Virginia Mason Franciscan Health & 2 & 2022-10-03 & hospital system & organisation \\
+H22-3 & Colosseum Dental & 3 & 2022-08-07 & dental chain & press \\
+H22-4 & OakBend Medical Center & 13 & 2022-09-01 & hospital & organisation \\
+H22-5 & Yuma Regional Medical Center & 16 & 2022-04-25 & hospital & organisation \\
+H22-6 & H\^opital Pierre Rouqu\`es -- Les Bluets & 18 & 2022-10-09 & hospital & press \\
+H23-1 & Tallahassee Memorial Healthcare & 2 & 2023-02-02 & hospital system & press (apparent) \\
+H23-2 & Manchester Memorial and Rockville General & 4 & 2023-08-04 & hospitals & organisation \\
+H23-3 & Fallon Ambulance Services & 6 & 2023-12-27 & ambulance & press \\
+H23-4 & Katholische Hospitalvereinigung Ostwestfalen & 12 & 2023-12-24 & hospital group & organisation \\
+H23-5 & Proliance Surgeons & 14 & 2023-05-24 & surgical group & organisation \\
+H23-6 & Michael Garron Hospital & 15 & 2023-10-23 & hospital & organisation (extortion) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Worked example: coding one incident end to end}\label{sec:worked-example}
+To make the coding scheme concrete, consider OakBend Medical Center (H22-4, 2022-09-01), which illustrates all four dimensions and, on its own, all three recovery-milestone types the guide distinguishes. \textbf{Service affected}: a news report names clinical systems, phones and email (``they were still in the process of rebuilding and that phones and email were still impacted''), and a second, local-newspaper source separately claims the outage reached ``software that controls the flow of oxygen and other healthcare equipment'' -- both coded with evidence\_type \texttt{news\_report}, but the second is flagged in \texttt{note} as a claim the hospital itself never makes, kept as its own row rather than merged with the organisation's own statements. \textbf{Operational effect}: the organisation itself frames the harm procedurally rather than clinically (``rebuilding the system may cause temporary communication issues for patients, vendors, doctors, and administrators''); no source reports a cancellation, diversion or closure for this incident, so the effect recorded is communication disruption only -- a case where \emph{service affected} is reported in detail but \emph{operational effect} stays narrow, exactly the distinction Section~4.2's decision test is for. \textbf{Workaround}: three concrete, independently sourced coping actions -- alternative phone numbers published by the organisation, paper charts and prescription pads per a trade-press report, and an external voicemail line that is transcribed -- are coded as three separate rows rather than one generic ``downtime procedures'' claim, since each names a distinct concrete action. \textbf{Recovery milestone}: three different, dated claims appear across three sources: \emph{system rebuild/replacement} 11 days after the attack (``IT staff has since been cleared to start rebuilding''), \emph{technical restoration (partial)} 15 days after (``has since brought its email system back online and is continuing to restore the network''), and \emph{continuing limitation} 22 days after (``voicemail is still unavailable''). No source at any point states that clinical operations resumed normally, so \emph{operations resumed} is coded \texttt{not\_reported} for this incident -- not absent, just never addressed -- which is itself the paper's central finding in miniature: an incident can be reported in rich technical detail while the one fact a patient or administrator most wants to know, whether care is back to normal, is simply never stated.
+
+\subsection{What is reported and what is not}
+Figure~\ref{fig:grid} shows the status of each incident on each dimension. A service failure is reported in 23 of 24 incidents, but it is generic in 11: the only service named is ``computers'', ``systems'' or ``the network''. Specific services named are: EHR or records (8 incidents), phone or email (4), patient portal or website (4), imaging (2), emergency department (1) and billing (1). An operational effect is reported in 16 incidents, explicitly absent in 3 and not reported in 5. A workaround is reported in 16 and not reported in 8. A recovery milestone is reported in only 12 incidents and not reported in 12. Only 11 of 24 incidents report something on all four dimensions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.93\columnwidth]{figures/fig1_reporting_grid.pdf}
+\caption{Reporting status per incident and dimension. Grey cells are \emph{not reported}; they must not be read as ``no disruption''.}
+\label{fig:grid}
+\end{figure}
+
+\subsection{Service-to-workflow disruption table}
+Table~\ref{tab:svc} cross-tabulates the services reported as failed with the care-delivery effects and workarounds reported for the same incident. Cells count incidents in which both appear, so they show what is \emph{co-reported}, not what caused what, and a general-IT row mostly reflects incidents with no more specific information.
+
+\begin{table*}[t]
+\caption{Service-to-workflow disruption table. Rows: services reported as failed (incidents, $n$). Columns: effects and workarounds reported for the same incident. Cells are co-reports, not causal links. ``Appts/proc.'' = appointments or procedures cancelled or delayed; ``Paper'' = paper or offline records; ``Divert'' = divert or refer patients; ``Alt.\ comm.'' = alternative communication channels (alternate numbers, analog phones, voicemail transcription, online scheduling). Closure, unspecified-disruption, patient-side and restore-from-backup columns are omitted for width (full table: \texttt{results/tables/}); rows and columns are not exhaustive.}
+\label{tab:svc}
+\small
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{5}{c}{Care-delivery effect} & \multicolumn{4}{c}{Workaround} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-11}
+Service reported failed & $n$ & Appts/proc. & Care continued & ED div./closed & Data loss & Comm. & Paper & Divert & Alt.\ comm. & Downtime (unspec.) \\
+\midrule
+General IT / network & 18 & 2 & 4 & 3 & 1 & 1 & 5 & 4 & 1 & 3 \\
+EHR / clinical records & 8 & 3 & 3 & 0 & 2 & 1 & 4 & 0 & 2 & 1 \\
+Patient portal / website & 4 & 2 & 2 & 0 & 0 & 0 & 2 & 0 & 1 & 0 \\
+Phone / email & 4 & 3 & 1 & 0 & 0 & 1 & 3 & 0 & 3 & 0 \\
+Imaging / radiology & 2 & 2 & 0 & 0 & 0 & 0 & 2 & 0 & 0 & 0 \\
+Emergency department & 1 & 0 & 1 & 1 & 0 & 0 & 0 & 1 & 0 & 0 \\
+Billing / admin systems & 1 & 1 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Three patterns are supported by the table and its quotes. First, ED diversion appears in three incidents, all large multi-site networks (Tallahassee, Prospect's Connecticut hospitals, KHO in Germany); in KHO the ED is the one service reported as unavailable while ``patient treatment continues as normal'' elsewhere. Second, paper or offline records are the most common concrete workaround (7 incidents) and appear in 4 of the 8 incidents naming EHR failures, 3 of 4 naming phone or email failures and both imaging incidents; Yuma describes ``handwritten charts and paper prescriptions'' and analog phones, OakBend a voicemail line that is transcribed. Third, the care effects of failed services are mostly delay and cancellation (6 incidents) rather than closure: only a dental chain (more than 100 practices closed) and the Prospect primary-care sites report closures.
+
+\subsection{Explicit absence is mostly self-reported}
+Fourteen claims across 8 incidents state that something was \emph{not} affected, for example that operations ``continued without interruption'' (Barlow), that the hospital's activity ``has not been interrupted'' thanks to offline registers (Witting, via the Romanian CERT notice), that the ``active EMR'' was unaffected (Coastal Cardiology's legacy-system attack) or that clinical applications had ``no impacts'' (Michael Garron, which reports an extortion attempt without encryption). Twelve of the 14 are the organisation's own statements, one is a government notice and one a news report. Such statements are valuable (they show attacks that did \emph{not} become care disruptions) but they are claims by the party with the strongest incentive to reassure. One is directly in tension with other text: Prospect's spokesperson says there was ``no impact on the quality of patient care'' while the same article reports closed emergency departments and diverted ambulances. We code both and flag the conflict rather than resolve it.
+
+\subsection{Technical restoration, resumed operations and continuing limitations}
+Figure~\ref{fig:lag} places each reported milestone by the number of days between the dataset incident date and the date the source was published. This is the \emph{reporting} date, not the date the milestone occurred, which is rarely stated.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.93\columnwidth]{figures/fig2_recovery_lag.pdf}
+\caption{Milestones by days from incident date to publication of the report, for the 12 incidents with any milestone.}
+\label{fig:lag}
+\end{figure}
+
+Of 24 incidents, 12 report no recovery milestone at all. Among the 12 that do: technical restoration is reported for 6, operations resumed for 5, continuing limitation for 9, and rebuild or replacement under way for 2. Only 1 incident (the dental chain) reports both technical restoration and resumed operations; Yuma, Tallahassee, Manchester/Rockville and Michael Garron report resumed operations without any technical-restoration statement, while Sky Lakes, OakBend, Samaritan, Virginia Mason Franciscan and KHO report restoration of specific systems without saying that operations resumed. The terms are not interchangeable: Tallahassee resumed seeing patients at clinics four days after the attack while still on paper and still diverting some emergency patients, and Samaritan reported its primary EHR restored 46 days after the attack while primary-care clinics were still waiting.
+
+Most reports are early snapshots. The median first milestone is published 8 days after the incident date, so ``continuing limitation'' (9 incidents) usually reflects a report written mid-recovery rather than a permanent condition. Yuma is the only incident where a source reports full resumption after an outage: all cancelled appointments rescheduled and downtime procedures ended about a month after the attack, while a patient still reported the portal was down. (Michael Garron's ``all clear'' followed an attempt with no reported outage.) Yuma's ``about a month'' is the only approximate end-to-end recovery time in any stored source.
+
+\subsection{Audit of the dataset's broad labels}\label{sec:dataset-audit}
+The dataset already codes broad impact and recovery attributes. Table~\ref{tab:ds} compares four of them with our verified coding for the same 24 incidents.
+
+\begin{table}[t]
+\caption{Dataset labels versus verified coding (incidents). ``Dataset only'' = dataset flag set but no verified claim; ``verified only'' = verified claim but no dataset flag.}
+\label{tab:ds}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Attribute & Both & Dataset only & Verified only & Neither \\
+\midrule
+Manual operation / paper & 4 & 0 & 3 & 17 \\
+Service diversion & 4 & 0 & 0 & 20 \\
+Patient-care disruption & 4 & 0 & 5 & 15 \\
+Recovery (any milestone) & 3 & 0 & 7 & 14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dataset is conservative: where it sets a flag, our coding agrees in every case (15 of 15 flag-incident pairs) -- including the partial-recovery flag for Virginia Mason Franciscan (H22-2): the Oct-13 statement alone (``working diligently every day to bring systems online'') is only an in-progress forecast and would not on its own support the flag, but a second, Oct-17 report confirms an actual partial restoration (``getting some of its patient records systems back online''). The dataset also misses information: 3 of 7 paper-based workarounds, 5 of 9 care-delivery effects and 7 of 10 recovery statements are verified in the text but unlabelled. The dataset's 15 ``service disruption'' flags also include Barlow, where the hospital says operations continued without interruption, while 8 of the 9 unflagged incidents do report a failed or shut-down service. The value of the verified table is therefore in specificity and in distinguishing outage from effect, not in contradicting the dataset's positive labels.
+
+\subsection{Coding consistency}\label{sec:agree}
+\pending{TO COMPLETE after coder B finishes (see \texttt{PART\_B\_INSTRUCTIONS.txt}). Insert percent agreement and $\kappa$ on the 24 incident$\times$dimension statuses, the Jaccard overlap of categories, the number of disagreements, the main disagreement types and the guide changes they caused (v1.1 $\rightarrow$ v1.2). Copy numbers from \texttt{results/agreement\_summary.csv} and \texttt{data/coding/disagreement\_log.csv}; do not estimate them.}
+
+\section{Security Insights and Discussion}
+\textbf{1. ``Ransomware attack'' hides very different incidents.} In our sample an attack can be a full outage with diverted ambulances (Tallahassee, KHO), an encrypted legacy archive with no operational effect (Coastal Cardiology), a defunct ambulance service whose archive was taken (Fallon), or extortion without encryption (Michael Garron). A measurement that counts all of these as one kind of disruption overstates some and understates others. Recording whether ransomware was confirmed by the victim, by the government, or only by the press matters: Tallahassee's ransomware status rests on the press calling it ``apparent''.
+
+\textbf{2. The unit of failure is the supply chain.} Eleven of 28 passed-over records were supplier attacks. Defensive planning that models only the hospital's own network misses an equally large class where payroll, billing or data-storage vendors fail. Our scope excludes them, but this exclusion rate is itself a finding about how the dataset labels victims.
+
+\textbf{3. Downtime procedures are the real resilience control, and they are barely described.} Paper charts, analog phones, diversion and offline registers appear repeatedly, yet only 7 of 24 incidents describe a paper or offline workaround in concrete terms; three more refer only to unspecified ``downtime'' or ``emergency'' procedures, six describe other workarounds (diversion, rebooking, restoring backups, alternate channels) and eight report none. Whether those procedures kept care safe is not something these sources can answer.
+
+\textbf{4. Recovery is reported as a mixture of three different things.} Restoring systems, resuming services and ending limitations are separate milestones with separate dates. Reports that say ``systems restored'' without saying whether care resumed leave planners unable to estimate the clinical downtime.
+
+\textbf{5. Reassurance is a claim.} The most common form of ``no impact'' is the organisation's own statement. Only two of the 14 absence claims come from anyone else (the Romanian CERT notice and one news report).
+
+\section{Limitations and Threats to Validity}
+\textbf{Small, non-representative sample.} 24 incidents are not a random draw from all healthcare ransomware attacks. The hash order is arbitrary, not random sampling of the population of attacks (the dataset is built from what news covers, which favours larger and more disruptive incidents). We report counts of incidents, never rates.
+
+\textbf{Evidence universe.} We code only the stored source text. Thin sources (11 single-source incidents) inflate ``not reported''; richer coverage elsewhere on the web may fill gaps. ``Not reported'' means ``not in these sources''. We chose reproducibility over completeness.
+
+\textbf{Eligibility judgements.} E2 (ransomware stated in the source's own voice) is a judgement; stricter or looser rules would change which records enter. All decisions and reasons are in the exclusion log. One selected record (Saint Francis, H20-1) is a 2019 attack with a 2020 dataset date and reports almost nothing; we kept it because the rule filters on the dataset's date and flagged the conflict.
+
+\textbf{Coding judgement and machine translation.} Recovery categories require interpretation; two sources are machine-translated. Coder agreement on a six-incident subset (Section~\ref{sec:agree}) bounds, but does not eliminate, this risk: the subset is a quarter of the sample, so the other 18 incidents are coded by coder A only. \pending{update with the agreement result}
+
+\textbf{Reporting date is not milestone date.} Figure~\ref{fig:lag} shows when something was published.
+
+\section{Conclusion}
+Public reports tell us that ransomware knocked healthcare IT offline, but much less about which services, what staff did, and when care returned. In 24 verified incidents, a service failure is nearly always reported while a recovery milestone is reported in only half, and technical restoration and resumed operations appear together only once. Positive dataset labels are reliable but incomplete. Future work should extend the evidence universe beyond the stored text, extend double-coding beyond the six-incident subset to all 24 incidents, and test whether the service categories hold on a larger sample.
+
+\section*{Collaboration Table}
+% TODO(team): fill with real names and the real split of work.
+\begin{tabular}{@{}p{0.2\columnwidth}p{0.72\columnwidth}@{}}
+\toprule
+Member & Contribution \\
+\midrule
+Rey Camacho & Selection script, exclusion log, pipeline, coding of all 24 incidents (coder A) \\
+Gabriel Frisancho & Independent coding of the 6 double-coded incidents (coder B), disagreement log \\
+Daryel T. Nunez & Analysis tables and figures, report writing \\
+\bottomrule
+\end{tabular}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
