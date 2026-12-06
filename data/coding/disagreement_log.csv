@@ -1,1 +1,34 @@
 incident_id,level,dimension,category,coder_A,coder_B,resolution,guide_change
+H22-1,dimension,operational_effect,,reported,not_reported,A,Missed resolution
+H23-1,dimension,recovery_milestone,,reported,not_reported,A,Missed resolution
+H22-2,dimension,workaround,,reported,not_reported,A,Missed resolution
+H22-2,dimension,recovery_milestone,,reported,not_reported,A,Missed resolution
+H23-2,dimension,recovery_milestone,,reported,not_reported,A,Missed resolution
+H20-1,dimension,operational_effect,,reported,not_reported,A,Missed resolution
+H23-3,dimension,operational_effect,,not_reported,reported,A,Closed
+H20-1,category,operational_effect,unspecified_service_disruption,coded,absent,A,Missed
+H20-1,category,service_affected,clinical_systems,absent,coded,both,it general and clinical systems go together
+H20-1,category,service_affected,ehr_records,absent,coded,B,exposed patient records
+H20-1,category,service_affected,network_it_general,coded,absent,both,it general and clinical systems go together
+H22-1,category,operational_effect,data_loss,coded,absent,A,none
+H22-2,category,operational_effect,service_delayed,coded,absent,both,Both resolutions were mentioned
+H22-2,category,recovery_milestone,continuing_limitation,coded,absent,A,none
+H22-2,category,recovery_milestone,technical_restoration_partial,coded,absent,A,none
+H22-2,category,service_affected,imaging_radiology,coded,absent,A,none
+H22-2,category,service_affected,patient_portal,coded,absent,A,none
+H22-2,category,service_affected,unspecified_it,absent,coded,both,unspecified IT can describe it too
+H22-2,category,workaround,paper_records,coded,absent,A,none
+H23-1,category,operational_effect,appointment_cancellation_rescheduling,coded,absent,both,We both mention rescheduling
+H23-1,category,operational_effect,service_delayed,absent,coded,A,none
+H23-1,category,operational_effect,surgery_procedure_postponement,coded,absent,A,Indeed mentions sugery postponement
+H23-1,category,recovery_milestone,continuing_limitation,coded,absent,A,They mentioned working to bring up systems
+H23-1,category,recovery_milestone,operations_resumed_partial,coded,absent,A,A was right
+H23-1,category,service_affected,active_ehr_network,absent,coded,both,We both mention network
+H23-1,category,workaround,downtime_procedures,coded,absent,A,none
+H23-1,category,workaround,paper_records,coded,absent,A,none
+H23-2,category,operational_effect,clinic_closure,coded,absent,A,none
+H23-2,category,operational_effect,ed_diversion,coded,absent,A,none
+H23-2,category,operational_effect,service_delayed,absent,coded,B,remaining closed causes delays
+H23-2,category,recovery_milestone,operations_resumed_partial,coded,absent,A,none
+H23-2,category,service_affected,emergency_department,absent,coded,B,mentioned emergency rooms closing
+H23-3,category,operational_effect,practice_closure,absent,coded,A,Closure not caused by attack
