@@ -1,0 +1,30 @@
+incident_id	dimension	category	status	src	supporting_text	evidence_type	note
+H20-1	service_affected	ehr_records	reported	1	exposed patient records to unlawful access	news_report	
+H20-1	service_affected	clinical_systems	reported	1	disrupted medical services	news_report	
+H20-1	operational_effect		not_reported				no mentions in articles
+H20-1	workaround		not_reported				no mentions in articles
+H20-1	recovery_milestone		not_reported				no mentions in articles
+H23-3	service_affected	data_archive	reported	1	In April, attackers breached Fallon’s data storage archive	news_report	
+H23-3	operational_effect	practice_closure	reported	1	ceased operations in December 2022	news_report	
+H23-3	workaround		not_reported				
+H23-3	recovery_milestone		not_reported				
+H22-1	service_affected	legacy_ehr	reported	1	A “security event” deployed against several legacy systems	news_report	
+H22-1	operational_effect		not_reported				no mention of changing operations
+H22-1	workaround		not_reported				
+H22-1	recovery_milestone		not_reported				
+H22-2	service_affected	ehr_records	reported	1	it shut down electronic health records 	org_statement	
+H22-2	service_affected	unspecified_it	reported	1	and other systems	org_statement	
+H22-2	operational_effect	appointment_cancellation_rescheduling	reported	1	it has canceled or rescheduled patient appointments	org_statement	
+H22-2	workaround		not_reported				
+H22-2	recovery_milestone		not_reported				
+H23-1	service_affected	network_it_general	reported	1	IT security issue	news_report	
+H23-1	service_affected	active_ehr_network	reported	3	has forced the hospital to shut down its IT network	org_statement	
+H23-1	operational_effect	service_delayed	reported	1	is postponing all non-emergency patient procedures	org_statement	
+H23-1	operational_effect	ed_diversion	reported	2	diverting some emergency room patients	org_statement	
+H23-1	workaround	patient_diversion	reported	1	We are also diverting EMS patients	org_statement	
+H23-1	recovery_milestone		not_reported				
+H23-2	service_affected	network_it_general	reported	1	disrupted hospital computer systems	news_report	
+H23-2	service_affected	emergency_department	reported	1	forcing some emergency rooms to close	news_report	
+H23-2	operational_effect	service_delayed	reported	1	many primary care services remained closed	news_report	
+H23-2	workaround	patient_diversion	reported	1	patients were diverted to other nearby medical centers	org_statement	
+H23-2	recovery_milestone		not_reported				

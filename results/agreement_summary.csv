@@ -1,0 +1,3 @@
+level,units,percent_agreement,cohen_kappa
+dimension status,24,0.708,0.417
+category overlap (Jaccard),35,0.257,
